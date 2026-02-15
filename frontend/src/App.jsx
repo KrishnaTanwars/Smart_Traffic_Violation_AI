@@ -22,7 +22,6 @@ export default function App() {
     [],
   );
 
-  const [darkMode, setDarkMode] = useState(true);
   const [cameraState, setCameraState] = useState("idle");
   const [error, setError] = useState("");
   const [videoLabel, setVideoLabel] = useState("Waiting for feed...");
@@ -45,8 +44,8 @@ export default function App() {
   const cameraStateRef = useRef("idle");
 
   useEffect(() => {
-    document.body.dataset.theme = darkMode ? "dark" : "light";
-  }, [darkMode]);
+    document.body.dataset.theme = "dark";
+  }, []);
 
   useEffect(() => {
     cameraStateRef.current = cameraState;
@@ -279,9 +278,7 @@ export default function App() {
           <a href="#home">Home</a>
           <a href="#features">Features</a>
           <a href="#about">About</a>
-          <button onClick={() => setDarkMode((v) => !v)}>
-            {darkMode ? "Light Mode" : "Dark Mode"}
-          </button>
+          
         </nav>
       </header>
 
@@ -294,7 +291,6 @@ export default function App() {
               Live feed intake, vehicle and plate detection, automatic violation case creation,
               and screenshot evidence for transparency.
             </p>
-            <p className="api-line">API: {apiBaseUrl}</p>
           </div>
 
           <div className="feed-panel">
