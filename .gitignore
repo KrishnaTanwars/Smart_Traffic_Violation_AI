@@ -1,0 +1,22 @@
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime ML output
+ml_platform/evidence/
+ml_platform/violation_cases.db
+
+# Environment files
+.env
+frontend/.env
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.log

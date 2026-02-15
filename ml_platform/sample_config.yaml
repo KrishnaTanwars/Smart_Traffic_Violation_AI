@@ -1,0 +1,15 @@
+speed_limit_kmh: 60
+line_distance_m: 12
+stop_line_y: 420
+speed_line1_y: 360
+speed_line2_y: 470
+pixel_to_meter: 0.06
+signal_roi: [20, 20, 180, 280]
+case_cooldown_sec: 10
+evidence_dir: ml_platform/evidence
+sqlite_path: ml_platform/violation_cases.db
+vehicle_model: yolov8n.pt
+vehicle_confidence: 0.15
+plate_model: ""
+seatbelt_model: ""
+location_name: Main Junction
