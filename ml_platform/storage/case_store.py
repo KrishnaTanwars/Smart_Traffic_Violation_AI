@@ -46,3 +46,52 @@ class ViolationCaseStore:
                 ),
             )
             conn.commit()
+
+    def list_recent(self, limit: int = 20):
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT case_id, vehicle_no, violation_type, timestamp, confidence, screenshot_path, location
+                FROM violation_cases
+                ORDER BY timestamp DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+
+        return [
+            {
+                "case_id": row[0],
+                "vehicle_no": row[1],
+                "violation_type": row[2],
+                "timestamp": row[3],
+                "confidence": row[4],
+                "screenshot_path": row[5],
+                "location": row[6],
+            }
+            for row in rows
+        ]
+
+    def get_case(self, case_id: str):
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                """
+                SELECT case_id, vehicle_no, violation_type, timestamp, confidence, screenshot_path, location
+                FROM violation_cases
+                WHERE case_id = ?
+                """,
+                (case_id,),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return {
+            "case_id": row[0],
+            "vehicle_no": row[1],
+            "violation_type": row[2],
+            "timestamp": row[3],
+            "confidence": row[4],
+            "screenshot_path": row[5],
+            "location": row[6],
+        }

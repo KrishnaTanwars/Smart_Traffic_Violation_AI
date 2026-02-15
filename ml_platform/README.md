@@ -1,12 +1,19 @@
-# ML Traffic Violation Platform (No Dashboard)
+# ML Platform
 
-This module provides a live-feed ML pipeline that:
-- receives live camera feed (RTSP/video/webcam)
-- detects vehicles
-- reads plate numbers
-- detects violations (red-light, over-speed, seat-belt if model provided)
-- creates violation cases with screenshot evidence
-- stores all cases in SQLite
+Python backend for traffic violation detection.
+
+## Features
+
+- YOLO-based vehicle detection
+- OCR-based number plate reading
+- Signal-state detection from ROI
+- Rule engine:
+  - red-light jump
+  - overspeed from virtual line crossing
+  - seat-belt (optional model)
+- Evidence snapshot saving
+- SQLite case storage
+- Flask API for frontend integration
 
 ## Install
 
@@ -14,37 +21,42 @@ This module provides a live-feed ML pipeline that:
 pip install -r ml_platform/requirements.txt
 ```
 
-## Run
+## Run API
+
+```bash
+python -m ml_platform.api
+```
+
+Default port: `8000`
+
+API endpoints:
+- `GET /api/health`
+- `POST /api/analyze-frame`
+- `GET /api/cases?limit=20`
+- `GET /api/evidence/<filename>`
+- `GET /api/challan/<case_id>`
+
+## Run Local CLI Pipeline (No Web)
 
 ```bash
 python -m ml_platform.run_live --source 0 --config ml_platform/sample_config.yaml
 ```
 
-For video file:
+## Config
 
-```bash
-python -m ml_platform.run_live --source VersionsVideo/v1.mp4 --config ml_platform/sample_config.yaml --max-frames 500
-```
+`ml_platform/sample_config.yaml` contains:
+- signal ROI
+- speed line positions
+- speed limit
+- confidence thresholds
+- storage paths
 
-Press `q` to stop preview window.
+You can override via env vars:
+- `ML_CONFIG_PATH`
+- `ML_EVIDENCE_DIR`
+- `ML_DB_PATH`
 
-## Output
+## Outputs
 
 - Evidence images: `ml_platform/evidence/`
 - Case database: `ml_platform/violation_cases.db`
-
-Each case contains:
-- `case_id`
-- `vehicle_no`
-- `violation_type`
-- `timestamp`
-- `screenshot_path`
-- `location`
-
-## Notes
-
-- Vehicle detection uses YOLO (`yolov8n.pt`).
-- Plate reading uses EasyOCR on vehicle ROI.
-- Seat-belt detection needs a custom classifier model path in config (`seatbelt_model`).
-- For production accuracy, use a dedicated number-plate detector + ANPR model and calibrated lane geometry.
-- If vehicles are far/small, lower `vehicle_confidence` in `sample_config.yaml` (for example `0.08`) or use a larger YOLO model.

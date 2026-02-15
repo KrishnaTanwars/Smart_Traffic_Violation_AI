@@ -1,10 +1,44 @@
-# Data Diver: Traffic Violation Platform
+# AI-Driven Traffic Violation Detection System
 
-This repo now contains:
-- `frontend/` - web interface (dark landing page + live webcam/video preview controls)
-- `ml_platform/` - local ML engine for traffic violation detection (vehicle + plate + rule-based case creation with evidence)
+This project is now combined into a single deployable stack (without Docker):
+- `ml_platform/` - Python ML API for detection + rule engine + case storage + image evidence
+- `frontend/` - React web interface for live camera/uploaded video analysis
 
-## 1) Run Frontend Locally
+## What Works Right Now
+
+- Live camera or uploaded video input from browser
+- Vehicle detection (YOLO)
+- Plate OCR (EasyOCR)
+- Red-light and overspeed rule checks
+- Optional seat-belt rule (requires a seat-belt model path in config)
+- Violation case creation with screenshot evidence
+- SQLite case history and evidence image serving via API
+
+## Local Run (Windows / macOS / Linux)
+
+### 1) Run ML API
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS/Linux
+source .venv/bin/activate
+pip install -r ml_platform/requirements.txt
+python -m ml_platform.api
+```
+
+API runs on `http://127.0.0.1:8000` by default.
+
+### 2) Point Frontend to API
+
+Create `frontend/.env`:
+
+```bash
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+### 3) Run Frontend
 
 ```bash
 cd frontend
@@ -12,48 +46,42 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`
+Open `http://localhost:5173`, then:
+1. Click `Start Camera` or upload a traffic video.
+2. The UI sends frames to ML API every ~1.2s.
+3. New violation cases appear in `Recent Violation Cases`.
+4. `View Evidence` opens screenshot proof.
 
-## 2) Run ML Pipeline Locally
-
-```bash
-pip install -r ml_platform/requirements.txt
-python -m ml_platform.run_live --source 0 --config ml_platform/sample_config.yaml
-```
-
-Or video file:
+Optional one-command launcher (Windows PowerShell):
 
 ```bash
-python -m ml_platform.run_live --source path/to/video.mp4 --config ml_platform/sample_config.yaml
+.\run_local.ps1
 ```
 
-## 3) Push to a New GitHub Repo
+## API Endpoints
 
-```bash
-git init
-git branch -M main
-git add .
-git commit -m "Initial commit: web UI + ML platform"
-git remote add origin https://github.com/<your-username>/<new-repo>.git
-git push -u origin main
-```
+- `GET /api/health`
+- `POST /api/analyze-frame` body: `{ "image": "<base64 data-url>" }`
+- `GET /api/cases?limit=20`
+- `GET /api/evidence/<filename>`
+- `GET /api/challan/<case_id>`
 
-## 4) Deploy Frontend on Render
+## Render Deployment (No Docker)
 
-This repo includes `render.yaml` for one static web service.
+This repo includes `render.yaml` with two services:
+1. `traffic-violation-api` (Python web service)
+2. `traffic-violation-web` (Static React site)
 
-Steps:
-1. Create new Web Service on Render using your GitHub repo.
-2. Render will auto-detect `render.yaml`.
-3. Deploy.
+### Deploy Steps
 
-Manual Render settings (if needed):
-- Runtime: `Static Site`
-- Root Directory: `frontend`
-- Build Command: `npm ci && npm run build`
-- Publish Directory: `dist`
+1. Push this repo to GitHub.
+2. In Render, create a new Blueprint and select this repo.
+3. Deploy both services from `render.yaml`.
+4. Update frontend env var `VITE_API_BASE_URL` to your real API URL if service name differs.
 
-## Important Deployment Note
+## Important Notes
 
-`ml_platform` requires local/RTSP camera access and should run on a machine with camera/network video access.
-Render static hosting is only for the web interface.
+- First run may download YOLO weights automatically.
+- First `POST /api/analyze-frame` after startup can take longer while models initialize.
+- Seat-belt detection is disabled until `seatbelt_model` is set in `ml_platform/sample_config.yaml`.
+- For production-grade accuracy, use calibrated camera geometry and dedicated ANPR/seat-belt models.

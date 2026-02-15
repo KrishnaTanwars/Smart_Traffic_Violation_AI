@@ -11,6 +11,7 @@ __pycache__/
 # Runtime ML output
 ml_platform/evidence/
 ml_platform/violation_cases.db
+yolov8n.pt
 
 # Environment files
 .env

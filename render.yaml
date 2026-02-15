@@ -1,10 +1,26 @@
 services:
   - type: web
-    name: data-diver-web
+    name: traffic-violation-api
+    runtime: python
+    rootDir: .
+    buildCommand: pip install -r ml_platform/requirements.txt
+    startCommand: gunicorn -b 0.0.0.0:$PORT ml_platform.api:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: ML_CONFIG_PATH
+        value: ml_platform/sample_config.yaml
+      - key: ML_EAGER_INIT
+        value: "0"
+
+  - type: web
+    name: traffic-violation-web
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://traffic-violation-api.onrender.com
     routes:
       - type: rewrite
         source: /*
